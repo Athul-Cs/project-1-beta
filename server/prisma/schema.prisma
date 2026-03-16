@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  name      String?
+  role      String    @default("USER") // USER, ADMIN
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  comments  Comment[]
+  votes     Vote[]
+}
+
+model NewsItem {
+  id        String   @id @default(uuid())
+  title     String
+  source    String
+  summary   String
+  image     String?
+  timestamp DateTime @default(now())
+  link      String
+  category  String   // Official, Community, Leaks, Rumors
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Leak {
+  id              String   @id @default(uuid())
+  title           String
+  date            DateTime
+  source          String
+  description     String
+  confidenceLevel String   // Confirmed, Likely, Unverified, Fake
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Character {
+  id               String   @id @default(uuid())
+  name             String
+  description      String
+  actor            String?
+  images           String[]
+  trailerClips     String[]
+  storySpeculation String?
+  isConfirmed      Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Poll {
+  id          String       @id @default(uuid())
+  question    String
+  options     PollOption[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model PollOption {
+  id       String @id @default(uuid())
+  pollId   String
+  poll     Poll   @relation(fields: [pollId], references: [id])
+  text     String
+  votes    Vote[]
+}
+
+model Vote {
+  id           String     @id @default(uuid())
+  userId       String
+  user         User       @relation(fields: [userId], references: [id])
+  pollOptionId String
+  pollOption   PollOption @relation(fields: [pollOptionId], references: [id])
+  createdAt    DateTime   @default(now())
+
+  @@unique([userId, pollOptionId])
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
