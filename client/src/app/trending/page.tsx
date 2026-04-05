@@ -4,36 +4,45 @@ import { Flame, RefreshCw, Hash, ArrowUpRight, Activity } from "lucide-react";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 
-// Mock data for trending words
-const trendingWords = [
-  { text: "LUCIA", weight: 95, color: "#ff007f", trend: "up" },
-  { text: "LEONIDA", weight: 88, color: "#00f0ff", trend: "up" },
-  { text: "JASON", weight: 82, color: "#00f0ff", trend: "up" },
-  { text: "TRAILER 2", weight: 75, color: "#bf00ff", trend: "up" },
-  { text: "RELEASE DATE", weight: 90, color: "#ff007f", trend: "up" },
-  { text: "VICE CITY", weight: 85, color: "#00f0ff", trend: "up" },
-  { text: "MAP EXPANSION", weight: 65, color: "#ffff00", trend: "down" },
-  { text: "PC PORT", weight: 70, color: "#ff0000", trend: "down" },
-  { text: "PRE-ORDER", weight: 50, color: "#ff007f", trend: "up" },
-  { text: "MULTIPLAYER", weight: 60, color: "#00f0ff", trend: "up" },
-  { text: "RP SERVERS", weight: 55, color: "#bf00ff", trend: "up" },
-  { text: "EVERGLADES", weight: 45, color: "#00ffcc", trend: "down" },
-  { text: "CONFIRMED", weight: 40, color: "#00f0ff", trend: "down" },
-  { text: "VCPD", weight: 35, color: "#00f0ff", trend: "down" },
-  { text: "PRISON", weight: 42, color: "#ff007f", trend: "up" }
-];
+interface TrendingWord {
+  text: string;
+  weight: number;
+  color: string;
+  trend: "up" | "down";
+}
 
 export default function TrendingHeatmap() {
-  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [trendingWords, setTrendingWords] = useState<TrendingWord[]>([]);
+  const [isRefreshing, setIsRefreshing] = useState(true);
   const [mounted, setMounted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchTrendingData = async () => {
+    try {
+      setIsRefreshing(true);
+      setError(null);
+      const res = await fetch('/api/trending');
+      const json = await res.json();
+      
+      if (json.success && json.data) {
+        setTrendingWords(json.data.slice(0, 15)); // Display top 15 words
+      } else {
+        setError(json.error || "Failed to load data");
+      }
+    } catch (err) {
+      setError("Network error fetching live data");
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
   useEffect(() => {
     setMounted(true);
+    fetchTrendingData();
   }, []);
 
   const handleRefresh = () => {
-    setIsRefreshing(true);
-    setTimeout(() => setIsRefreshing(false), 1000);
+    fetchTrendingData();
   };
 
   // Helper to determine tailwind text sizes based on weight
@@ -80,7 +89,8 @@ export default function TrendingHeatmap() {
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-[#ff007f11] rounded-full blur-[100px] pointer-events-none"></div>
 
             <div className={`flex flex-wrap items-center justify-center gap-x-6 gap-y-4 max-w-3xl transition-opacity duration-500 ${isRefreshing ? 'opacity-30' : 'opacity-100'}`}>
-              {mounted && trendingWords.map((word, index) => (
+              {error && <div className="text-red-500 font-bold uppercase tracking-widest bg-red-500/10 px-4 py-2 border border-red-500/30 rounded">{error}</div>}
+              {mounted && !error && trendingWords.map((word, index) => (
                 <div 
                   key={index} 
                   className={`relative group cursor-crosshair transition-all duration-300 hover:scale-110 hover:z-20 ${getSizeClass(word.weight)}`}
@@ -97,11 +107,14 @@ export default function TrendingHeatmap() {
                   {/* Tooltip */}
                   <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-black border border-[#ffffff22] px-3 py-1 rounded text-xs text-white font-mono opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none flex items-center gap-2 shadow-xl">
                     <Hash className="w-3 h-3 text-gray-500" />
-                    <span>Vol: {(word.weight * 1234).toLocaleString()}</span>
+                    <span>Vol: {(Math.floor((word.weight / 100) * 8000)).toLocaleString()}</span>
                     {word.trend === 'up' ? <ArrowUpRight className="w-3 h-3 text-green-500" /> : <ArrowUpRight className="w-3 h-3 text-red-500 rotate-90" />}
                   </div>
                 </div>
               ))}
+              {mounted && !error && trendingWords.length === 0 && !isRefreshing && (
+                 <div className="text-gray-400 font-bold uppercase tracking-widest text-sm">Waiting for signal...</div>
+              )}
             </div>
         </div>
 
