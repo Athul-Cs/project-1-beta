@@ -1,0 +1,23 @@
+{
+  "port": 5678,
+  "host": "localhost",
+  "webhookUrl": "http://localhost:5678/",
+  "generic": {
+    "timezone": "America/New_York"
+  },
+  "database": {
+    "type": "sqlite",
+    "sqlite": {
+      "database": "n8n.sqlite"
+    }
+  },
+  "security": {
+    "enforceSettingsFilePermissions": false
+  },
+  "diagnostics": {
+    "enabled": false
+  },
+  "versionNotifications": {
+    "enabled": false
+  }
+}

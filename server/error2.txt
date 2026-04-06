@@ -1,0 +1,34 @@
+[dotenv@17.3.1] injecting env (1) from .env -- tip: ≡ƒñû agentic secret storage: https://dotenvx.com/as2
+C:\Users\Athul C S\git\simple-calculator\conflictly-clone\SaaS-Project-1\server\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:260
+        throw new PrismaClientInitializationError(
+              ^
+PrismaClientInitializationError: `PrismaClient` needs to be constructed with a non-empty, valid `PrismaClientOptions`:
+
+```
+new PrismaClient({
+  ...
+})
+```
+
+or
+
+```
+constructor() {
+  super({ ... });
+}
+```
+          
+    at new t (C:\Users\Athul C S\git\simple-calculator\conflictly-clone\SaaS-Project-1\server\node_modules\@prisma\client\src\runtime\getPrismaClient.ts:260:15)
+    at Object.<anonymous> (C:\Users\Athul C S\git\simple-calculator\conflictly-clone\SaaS-Project-1\server\index.ts:9:16)
+    at Module._compile (node:internal/modules/cjs/loader:1804:14)
+    at Module.m._compile (C:\Users\Athul C S\git\simple-calculator\conflictly-clone\SaaS-Project-1\server\node_modules\ts-node\src\index.ts:1618:23)
+    at node:internal/modules/cjs/loader:1936:10
+    at Object.require.extensions.<computed> [as .ts] (C:\Users\Athul C S\git\simple-calculator\conflictly-clone\SaaS-Project-1\server\node_modules\ts-node\src\index.ts:1621:12)
+    at Module.load (node:internal/modules/cjs/loader:1525:32)
+    at Module._load (node:internal/modules/cjs/loader:1327:12)
+    at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:245:24) {
+  clientVersion: '7.4.2',
+  errorCode: undefined,
+  retryable: undefined
+}

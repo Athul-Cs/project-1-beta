@@ -1,3 +1,6 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import { AlertTriangle, CheckCircle, HelpCircle, XCircle, Search } from "lucide-react";
 
 interface LeakItem {
@@ -6,7 +9,7 @@ interface LeakItem {
   date: string;
   source: string;
   description: string;
-  confidence: "Confirmed" | "Likely" | "Unverified" | "Fake";
+  confidenceLevel: string;
 }
 
 const mockLeaks: LeakItem[] = [
@@ -61,6 +64,31 @@ const mockLeaks: LeakItem[] = [
 ];
 
 export default function LeaksTracker() {
+  const [leaks, setLeaks] = useState<LeakItem[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  useEffect(() => {
+    fetch("http://localhost:3001/api/leaks")
+      .then((res) => res.json())
+      .then((data) => setLeaks(data))
+      .catch(console.error);
+
+    const eventSource = new EventSource("http://localhost:3001/api/leaks/stream");
+    
+    eventSource.onmessage = (event) => {
+      const newLeak = JSON.parse(event.data);
+      setLeaks((prev) => [newLeak, ...prev]);
+    };
+
+    return () => eventSource.close();
+  }, []);
+
+  const filteredLeaks = leaks.filter((leak) =>
+    leak.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    leak.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    leak.source.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   const getConfidenceStyle = (confidence: string) => {
     switch(confidence) {
       case "Confirmed":
@@ -97,13 +125,15 @@ export default function LeaksTracker() {
             type="text" 
             placeholder="Search leak history..." 
             className="w-full bg-[#10101d] border border-[#ffffff22] focus:border-[#ff007f] rounded-full px-6 py-3 text-white outline-none transition-colors"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
           />
           <Search className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5" />
         </div>
       </div>
 
       <div className="relative border-l border-[#ffffff22] ml-4 md:mx-auto md:w-full md:max-w-4xl pt-4">
-        {mockLeaks.map((leak, index) => (
+        {filteredLeaks.map((leak, index) => (
           <div key={leak.id} className="mb-12 relative flex items-center w-full justify-between">
             {/* Timeline dot */}
             <div className="absolute -left-[5px] md:left-1/2 md:-translate-x-1/2 md:top-1/2 md:-translate-y-1/2 w-2.5 h-2.5 bg-[#ff007f] shadow-[0_0_10px_#ff007f] rounded-full z-10"></div>
@@ -119,9 +149,9 @@ export default function LeaksTracker() {
                      <span className="text-[#bf00ff] text-xs font-bold uppercase tracking-wider mb-1">{leak.date}</span>
                      <h3 className="text-xl font-bold text-white mb-2">{leak.title}</h3>
                      
-                     <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-bold uppercase tracking-widest border ${getConfidenceStyle(leak.confidence)} mb-4`}>
-                       {getConfidenceIcon(leak.confidence)}
-                       {leak.confidence}
+                     <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-bold uppercase tracking-widest border ${getConfidenceStyle(leak.confidenceLevel)} mb-4`}>
+                       {getConfidenceIcon(leak.confidenceLevel)}
+                       {leak.confidenceLevel}
                      </div>
                    </div>
                    
