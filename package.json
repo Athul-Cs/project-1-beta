@@ -1,0 +1,13 @@
+{
+  "name": "gta6-hype-tracker",
+  "version": "1.0.0",
+  "description": "GTA 6 Hype Tracker - Real-time news aggregator for all GTA 6 leaks, rumors, and official updates.",
+  "private": true,
+  "scripts": {
+    "install:all": "cd server && npm install && cd ../client && npm install",
+    "dev": "start \"GTA6-Server\" cmd /k \"cd server && npm run dev\" && start \"GTA6-Client\" cmd /k \"cd client && npm run dev\"",
+    "build": "cd server && npm run build && cd ../client && npm run build",
+    "start": "start \"GTA6-Server\" cmd /k \"cd server && npm start\" && start \"GTA6-Client\" cmd /k \"cd client && npm start\"",
+    "db:reset": "cd server && npx prisma db push --force-reset"
+  }
+}

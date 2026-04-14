@@ -131,7 +131,7 @@ export default function Home() {
           </Link>
 
           {/* Leak Tracker Card */}
-          <Link href="/leaks" className="group glass-panel rounded-2xl p-6 border transition-all duration-300 hover:-translate-y-2 hover:border-[#ff007f] hover:shadow-[0_10px_30px_rgba(255,0,127,0.2)] flex flex-col items-start justify-between min-h-[250px] relative overflow-hidden bg-[#10101d]/90 backdrop-blur-md">
+          <Link href="/news" className="group glass-panel rounded-2xl p-6 border transition-all duration-300 hover:-translate-y-2 hover:border-[#ff007f] hover:shadow-[0_10px_30px_rgba(255,0,127,0.2)] flex flex-col items-start justify-between min-h-[250px] relative overflow-hidden bg-[#10101d]/90 backdrop-blur-md">
              <div className="absolute -right-10 -top-10 text-[#ff007f] opacity-10 group-hover:scale-110 transition-transform duration-500">
               <AlertTriangle size={120} />
             </div>
@@ -150,7 +150,7 @@ export default function Home() {
               </div>
             </div>
             <div className="flex items-center text-[#ff007f] text-sm mt-4 font-semibold uppercase tracking-widest relative z-10 group-hover:translate-x-2 transition-transform">
-              Explore Timeline <ChevronRight className="w-4 h-4 ml-1" />
+              Explore Leaks <ChevronRight className="w-4 h-4 ml-1" />
             </div>
           </Link>
 

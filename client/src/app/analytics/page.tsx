@@ -1,7 +1,7 @@
 "use client";
 
 import { Flame, TrendingUp, Search, MessagesSquare, Users } from "lucide-react";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Legend } from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, Legend, Cell } from 'recharts';
 
 const hypeData = [
   { name: 'Jan', search: 4000, mentions: 2400, hype: 2400 },
@@ -169,7 +169,7 @@ export default function AnalyticsDashboard() {
                 <Bar dataKey="volume" name="Discussions (K)" fill="#bf00ff" radius={[0, 4, 4, 0]}>
                   {
                     platformData.map((entry, index) => (
-                      <cell key={`cell-${index}`} fill={index === 2 ? '#ff0000' : index === 1 ? '#00f0ff' : index === 0 ? '#ff4500' : '#bf00ff'} />
+                      <Cell key={`cell-${index}`} fill={index === 2 ? '#ff0000' : index === 1 ? '#00f0ff' : index === 0 ? '#ff4500' : '#bf00ff'} />
                     ))
                   }
                 </Bar>
