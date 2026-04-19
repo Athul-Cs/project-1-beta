@@ -125,21 +125,30 @@ export default function NewsFeed() {
         </div>
         
         {/* Filters */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 custom-scrollbar">
-          <Filter className="w-5 h-5 text-gray-400 mr-2 shrink-0" />
-          {["All", "Official", "Community", "Leaks", "Rumors"].map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setActiveTab(cat as NewsCategory)}
-              className={`px-5 py-2.5 rounded-full whitespace-nowrap text-sm font-medium uppercase tracking-wide transition-all duration-300 ${
-                activeTab === cat 
-                  ? 'bg-white text-black shadow-[0_0_15px_rgba(255,255,255,0.5)] scale-105' 
-                  : 'bg-[#10101d]/60 backdrop-blur-md text-gray-400 border border-[#ffffff11] hover:bg-[#1a1a2e] hover:text-white'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+        <div className="flex items-center gap-3 overflow-x-auto pb-2 pt-2 custom-scrollbar">
+          <Filter className="w-5 h-5 text-gray-500 mr-1 shrink-0" />
+          <div className="flex items-center bg-black/40 p-1.5 rounded-full border border-white/5 backdrop-blur-xl shadow-inner relative gap-1">
+            {["All", "Official", "Community", "Leaks", "Rumors"].map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setActiveTab(cat as NewsCategory)}
+                className={`relative px-6 py-2 rounded-full whitespace-nowrap text-[12px] font-black uppercase tracking-widest transition-colors z-20 ${
+                  activeTab === cat 
+                    ? 'text-black' 
+                    : 'text-gray-400 hover:text-white'
+                }`}
+              >
+                {activeTab === cat && (
+                  <motion.div
+                    layoutId="activeTabIndicator"
+                    className="absolute inset-0 bg-white rounded-full -z-10 shadow-[0_0_15px_rgba(255,255,255,0.4)]"
+                    transition={{ type: "spring", stiffness: 500, damping: 35 }}
+                  />
+                )}
+                {cat}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
