@@ -55,7 +55,8 @@ export async function fetchAndFilterRSS() {
             const newNewsData = {
               title: title.slice(0, 200), // Prisma strings limits usually shouldn't matter for sqlite but good practice
               source: feed.source,
-              summary: content.substring(0, 4000) + (content.length > 4000 ? '...' : ''),
+              summary: content.substring(0, 180) + (content.length > 180 ? '...' : ''),
+              content: content,
               image: image,
               timestamp: item.pubDate ? new Date(item.pubDate) : new Date(),
               link: item.link || '#',

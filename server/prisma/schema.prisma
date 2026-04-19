@@ -23,6 +23,7 @@ model NewsItem {
   title     String
   source    String
   summary   String
+  content   String?  @default("")
   image     String?
   timestamp DateTime @default(now())
   link      String

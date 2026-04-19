@@ -7,7 +7,6 @@ import { useState } from 'react';
 const navLinks = [
   { name: 'Home', path: '/' },
   { name: 'News', path: '/news' },
-  { name: 'Leaks', path: '/leaks' },
   { name: 'Characters', path: '/characters' },
   { name: 'Media', path: '/media' },
   { name: 'Map', path: '/map' },

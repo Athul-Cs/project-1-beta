@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import { ExternalLink, Clock, Filter, Sparkles, AlertCircle, Info, X, Share2, BookOpen, User, Navigation } from "lucide-react";
+import { ExternalLink, Clock, Filter, Sparkles, AlertCircle, Info, X, Share2, Check, BookOpen, User, Navigation } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 type NewsCategory = "All" | "Official" | "Community" | "Leaks" | "Rumors";
@@ -16,6 +16,7 @@ interface NewsItem {
   timestamp: string;
   link: string;
   image: string | null;
+  content?: string;
 }
 
 export default function NewsFeed() {
@@ -23,6 +24,7 @@ export default function NewsFeed() {
   const [news, setNews] = useState<NewsItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedItem, setSelectedItem] = useState<NewsItem | null>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     async function fetchNews() {
@@ -93,11 +95,30 @@ export default function NewsFeed() {
     return { readingTime, confidence, confidenceColor };
   };
 
+  const handleShare = async (item: NewsItem) => {
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: item.title,
+          text: `Check out this GTA 6 news: ${item.title}`,
+          url: url,
+        });
+        return;
+      } catch (err) {
+        console.error("Error sharing:", err);
+      }
+    }
+    await navigator.clipboard.writeText(`${item.title} - ${url}`);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative min-h-screen">
       <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6 relative z-10">
         <div>
-          <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tighter mb-2">
+          <h1 className="text-4xl md:text-5xl font-extrabold uppercase tracking-tight mb-2">
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00f0ff] to-[#bf00ff]">News</span> Feed
           </h1>
           <p className="text-gray-400">The latest official announcements, theories, and unverified leaks.</p>
@@ -110,7 +131,7 @@ export default function NewsFeed() {
             <button
               key={cat}
               onClick={() => setActiveTab(cat as NewsCategory)}
-              className={`px-4 py-2 rounded-full whitespace-nowrap text-sm font-semibold uppercase tracking-wider transition-all duration-300 ${
+              className={`px-5 py-2.5 rounded-full whitespace-nowrap text-sm font-medium uppercase tracking-wide transition-all duration-300 ${
                 activeTab === cat 
                   ? 'bg-white text-black shadow-[0_0_15px_rgba(255,255,255,0.5)] scale-105' 
                   : 'bg-[#10101d]/60 backdrop-blur-md text-gray-400 border border-[#ffffff11] hover:bg-[#1a1a2e] hover:text-white'
@@ -125,7 +146,7 @@ export default function NewsFeed() {
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {[1,2,3,4].map((n) => (
-            <div key={n} className="rounded-2xl h-[400px] bg-[#1a1a2e]/50 animate-pulse border border-[#ffffff11] flex flex-col overflow-hidden">
+            <div key={n} className="rounded-2xl h-full min-h-[420px] bg-[#1a1a2e]/50 animate-pulse border border-[#ffffff11] flex flex-col overflow-hidden">
                <div className="h-48 bg-[#252542]/50 w-full mb-4"></div>
                <div className="p-6 flex-grow flex flex-col gap-4">
                  <div className="h-4 bg-[#252542]/50 w-1/4 rounded"></div>
@@ -143,7 +164,7 @@ export default function NewsFeed() {
               layoutId={`card-${item.id}`}
               key={item.id} 
               onClick={() => setSelectedItem(item)}
-              className={`group bg-[#10101d] backdrop-blur-xl rounded-2xl overflow-hidden border border-[#ffffff11] transition-shadow duration-500 hover:-translate-y-2 flex flex-col h-[420px] relative cursor-pointer ${getCategoryGlow(item.category)}`}
+              className={`group bg-[#10101d] backdrop-blur-xl rounded-2xl overflow-hidden border border-[#ffffff11] transition-shadow duration-500 hover:-translate-y-2 flex flex-col h-full min-h-[420px] relative cursor-pointer ${getCategoryGlow(item.category)}`}
             >
               
               {/* Image Container */}
@@ -160,7 +181,7 @@ export default function NewsFeed() {
                  <div className="absolute inset-0 bg-gradient-to-t from-[#10101d] to-transparent opacity-90"></div>
                  
                  <div className="absolute top-4 left-4 z-20">
-                   <motion.span layoutId={`badge-${item.id}`} className="flex flex-row items-center gap-1.5 text-xs font-black uppercase tracking-widest bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 text-white shadow-lg">
+                   <motion.span layoutId={`badge-${item.id}`} className="flex flex-row items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-black/70 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 text-white shadow-lg">
                       {getCategoryIcon(item.category)}
                       {item.category}
                    </motion.span>
@@ -169,21 +190,21 @@ export default function NewsFeed() {
 
               {/* Content */}
               <motion.div layoutId={`content-${item.id}`} className="p-5 flex flex-col flex-grow relative z-10">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="flex items-center gap-1 text-gray-400 text-xs font-bold uppercase tracking-wider">
-                    <Clock className="w-3 h-3" />
+                <div className="flex items-center justify-between mb-4">
+                  <span className="flex items-center gap-1.5 text-gray-400 text-[11px] font-semibold uppercase tracking-wide">
+                    <Clock className="w-3.5 h-3.5 opacity-70" />
                     {item.timestamp}
                   </span>
                 </div>
                 
-                <motion.h3 layoutId={`title-${item.id}`} className="text-lg font-black text-white mb-2 leading-tight group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-gray-400 transition-all duration-300 line-clamp-2">{item.title}</motion.h3>
+                <motion.h3 layoutId={`title-${item.id}`} className="text-[1.15rem] font-bold text-gray-100 mb-2.5 leading-snug group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-[#00f0ff] group-hover:to-[#bf00ff] transition-all duration-300 line-clamp-2">{item.title}</motion.h3>
                 <div className="text-gray-400 text-sm mb-4 flex-grow leading-relaxed overflow-hidden relative">
                    <p className="line-clamp-3">{item.summary}</p>
                 </div>
                 
-                <div className="flex items-center justify-between border-t border-white/5 pt-3 mt-auto">
-                  <span className="text-xs text-gray-500 uppercase tracking-widest font-bold">{item.source}</span>
-                  <div className="p-2 bg-white/5 rounded-full group-hover:bg-white group-hover:text-black transition-colors duration-300 text-xs font-bold uppercase">
+                <div className="flex items-center justify-between border-t border-white/5 pt-4 mt-auto">
+                  <span className="text-[11px] text-gray-500 uppercase tracking-wide font-semibold truncate pr-2 max-w-[140px]">{item.source}</span>
+                  <div className="px-3 py-1.5 bg-white/5 rounded-full group-hover:bg-white group-hover:text-black transition-colors duration-300 text-[11px] font-bold uppercase tracking-wide whitespace-nowrap">
                     Read More
                   </div>
                 </div>
@@ -241,42 +262,43 @@ export default function NewsFeed() {
               
               {/* Text Side */}
               <motion.div layoutId={`content-${selectedItem.id}`} className="w-full md:w-7/12 p-6 md:p-10 flex flex-col relative z-20">
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-                   <motion.span layoutId={`badge-${selectedItem.id}`} className="flex flex-row items-center gap-1.5 text-xs font-black uppercase tracking-widest bg-[#1a1a2e] px-4 py-2 rounded-full border border-white/10 text-white shadow-lg">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pr-12 md:pr-8">
+                   <motion.span layoutId={`badge-${selectedItem.id}`} className="flex flex-row items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-[#1a1a2e] px-4 py-2 rounded-full border border-white/10 text-white shadow-lg">
                       {getCategoryIcon(selectedItem.category)}
                       {selectedItem.category}
                    </motion.span>
                    <div className="flex gap-4">
-                     <span className="flex items-center gap-1.5 text-gray-400 text-xs font-bold uppercase tracking-wider bg-white/5 px-3 py-1.5 rounded-full">
-                       <Clock className="w-3.5 h-3.5" />
+                     <span className="flex items-center gap-1.5 text-gray-400 text-[11px] font-semibold uppercase tracking-wide bg-white/5 px-3 py-1.5 rounded-full hover:bg-white/10 transition-colors">
+                       <Clock className="w-3.5 h-3.5 opacity-70" />
                        {selectedItem.timestamp}
                      </span>
-                     <button className="flex items-center gap-1.5 text-gray-400 text-xs font-bold uppercase tracking-wider bg-white/5 px-3 py-1.5 rounded-full hover:bg-white/10 hover:text-white transition-colors">
-                       <Share2 className="w-3.5 h-3.5" /> Share
+                     <button onClick={() => handleShare(selectedItem)} className="flex items-center gap-1.5 text-gray-400 text-[11px] font-bold uppercase tracking-wide bg-white/5 px-3 py-1.5 rounded-full hover:bg-white/10 hover:text-white transition-colors">
+                       {copied ? <Check className="w-3.5 h-3.5 text-[#00f0ff]" /> : <Share2 className="w-3.5 h-3.5" />} 
+                       {copied ? "Copied" : "Share"}
                      </button>
                    </div>
                 </div>
                 
-                <motion.h2 layoutId={`title-${selectedItem.id}`} className="text-3xl md:text-4xl font-black text-white mb-6 leading-tight max-w-full overflow-hidden break-words">{selectedItem.title}</motion.h2>
+                <motion.h2 layoutId={`title-${selectedItem.id}`} className="text-3xl md:text-4xl font-extrabold text-[#f5f5f5] mb-6 leading-snug tracking-tight max-w-full overflow-hidden break-words">{selectedItem.title}</motion.h2>
                 
                 {/* Advanced Sim Details Row */}
                 <div className="flex flex-wrap items-center gap-4 mb-8 bg-[#10101d] p-4 rounded-xl border border-white/5">
                    <div className="flex flex-col">
-                     <span className="text-[10px] text-gray-500 uppercase font-black tracking-widest mb-1">Author / Source</span>
+                     <span className="text-[10px] text-gray-500 uppercase font-bold tracking-wider mb-1">Author / Source</span>
                      <span className="flex items-center gap-1.5 text-sm font-bold text-gray-200">
                        <User className="w-4 h-4 text-[#00f0ff]" /> {selectedItem.source}
                      </span>
                    </div>
                    <div className="w-px h-8 bg-white/10 mx-2 hidden sm:block"></div>
                    <div className="flex flex-col">
-                     <span className="text-[10px] text-gray-500 uppercase font-black tracking-widest mb-1">Reading Time</span>
+                     <span className="text-[10px] text-gray-500 uppercase font-bold tracking-wider mb-1">Reading Time</span>
                      <span className="flex items-center gap-1.5 text-sm font-bold text-gray-200">
                        <BookOpen className="w-4 h-4 text-[#bf00ff]" /> {getSimulatedDetails(selectedItem).readingTime}
                      </span>
                    </div>
                    <div className="w-px h-8 bg-white/10 mx-2 hidden sm:block"></div>
                    <div className="flex flex-col">
-                     <span className="text-[10px] text-gray-500 uppercase font-black tracking-widest mb-1">Confidence</span>
+                     <span className="text-[10px] text-gray-500 uppercase font-bold tracking-wider mb-1">Confidence</span>
                      <span className={`flex items-center gap-1.5 text-sm font-bold ${getSimulatedDetails(selectedItem).confidenceColor}`}>
                        <Navigation className="w-4 h-4" /> {getSimulatedDetails(selectedItem).confidence}
                      </span>
@@ -284,24 +306,19 @@ export default function NewsFeed() {
                 </div>
 
                 <div className="text-gray-300 text-base md:text-lg mb-10 leading-relaxed whitespace-pre-wrap max-w-full break-words">
-                  {selectedItem.summary}
+                  {selectedItem.content || selectedItem.summary}
                 </div>
                 
-                <div className="mt-auto pt-6 flex flex-col sm:flex-row items-center justify-between border-t border-white/10 gap-4 w-full">
-                   {selectedItem.link !== "#" ? (
-                      <a 
-                        href={selectedItem.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white text-black font-black uppercase tracking-wide rounded-full hover:bg-[#00f0ff] hover:shadow-[0_0_20px_rgba(0,240,255,0.4)] transition-all duration-300 w-full sm:w-auto text-sm"
-                      >
-                        Read Original Source <ExternalLink className="w-4 h-4 text-black" />
-                      </a>
-                   ) : (
-                      <div className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white/5 border border-white/10 text-gray-500 font-bold uppercase tracking-wide rounded-full w-full sm:w-auto text-sm cursor-not-allowed">
-                        Detailed Source Unavailable <AlertCircle className="w-4 h-4" />
-                      </div>
-                   )}
+                <div className="mt-auto pt-6 flex flex-col items-center justify-center border-t border-white/10 w-full text-center">
+                   <p className="text-gray-500 text-xs font-bold uppercase tracking-widest mb-2">Credits to Original Reporting</p>
+                   <a 
+                     href={selectedItem.link !== "#" ? selectedItem.link : "#"}
+                     target={selectedItem.link !== "#" ? "_blank" : "_self"}
+                     rel="noopener noreferrer"
+                     className={`text-[#00f0ff] hover:text-[#bf00ff] text-sm font-semibold transition-colors ${selectedItem.link === "#" ? "opacity-50 pointer-events-none" : ""}`}
+                   >
+                     {selectedItem.source}
+                   </a>
                 </div>
               </motion.div>
             </motion.div>
