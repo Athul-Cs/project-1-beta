@@ -246,7 +246,7 @@ export default function NewsFeed() {
             {/* Modal Content - The expanded card */}
             <motion.div 
               layoutId={`card-${selectedItem.id}`}
-              className="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto bg-[#0a0a10] border border-[#ffffff22] rounded-3xl shadow-[0_0_50px_rgba(0,0,0,0.8)] flex flex-col md:flex-row custom-scrollbar relative z-10"
+              className="relative w-full max-w-5xl max-h-[90vh] overflow-hidden bg-[#0a0a10] border border-[#ffffff22] rounded-3xl shadow-[0_0_50px_rgba(0,0,0,0.8)] flex flex-col md:flex-row relative z-10"
             >
               <button 
                 onClick={() => setSelectedItem(null)}
@@ -270,7 +270,7 @@ export default function NewsFeed() {
               </motion.div>
               
               {/* Text Side */}
-              <motion.div layoutId={`content-${selectedItem.id}`} className="w-full md:w-7/12 p-6 md:p-10 flex flex-col relative z-20">
+              <motion.div layoutId={`content-${selectedItem.id}`} className="w-full md:w-7/12 p-6 md:p-10 flex flex-col relative z-20 overflow-y-auto custom-scrollbar">
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pr-12 md:pr-8">
                    <motion.span layoutId={`badge-${selectedItem.id}`} className="flex flex-row items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-[#1a1a2e] px-4 py-2 rounded-full border border-white/10 text-white shadow-lg">
                       {getCategoryIcon(selectedItem.category)}
